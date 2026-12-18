@@ -2,6 +2,9 @@ import SwiftUI
 
 struct MacFloorPlanView: View {
     @Bindable var viewModel: TrayberthViewModel
+    @Binding var showSettingsSheet: Bool
+    @Binding var activeHelpTopicID: String?
+    @Binding var showHelpSheet: Bool
 
     private var inputBinding: Binding<String> {
         Binding(
@@ -13,15 +16,30 @@ struct MacFloorPlanView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                // Header: Trayberth + Food Court Available Table Finder subtitle
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Trayberth")
-                        .font(.title.bold())
-                        .lineLimit(1)
-                    Text("Food Court Available Table Finder")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                // Header: Trayberth + subtitle on left; alphabetically ordered Help, Settings on right
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Trayberth")
+                            .font(.title.bold())
+                            .lineLimit(1)
+                        Text("Food Court Available Table Finder")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+
+                    Spacer(minLength: 12)
+
+                    Button("Help") {
+                        activeHelpTopicID = nil
+                        showHelpSheet = true
+                    }
+                    .buttonStyle(TrayberthMonochromeButtonStyle(minHeight: 40, horizontalPadding: 14))
+
+                    Button("Settings") {
+                        showSettingsSheet = true
+                    }
+                    .buttonStyle(TrayberthMonochromeButtonStyle(minHeight: 40, horizontalPadding: 14))
                 }
 
                 // Single digits-only numeric textbox above the square
@@ -88,6 +106,22 @@ struct MacFloorPlanView: View {
             .padding(22)
         }
         .frame(minWidth: 520, minHeight: 680)
+        .sheet(isPresented: $showHelpSheet) {
+            MacHelpSheetView(
+                initialTopicID: activeHelpTopicID,
+                onDismiss: { showHelpSheet = false }
+            )
+        }
+        .sheet(isPresented: $showSettingsSheet) {
+            MacSettingsSheetView(
+                themeMode: viewModel.themeMode,
+                stallBorders: viewModel.stallBorders,
+                onSelectThemeMode: viewModel.onThemeModeSelected,
+                onSaveStallBorders: viewModel.onSaveStallBorders,
+                onResetStallBorders: viewModel.onResetStallBorders,
+                onDismiss: { showSettingsSheet = false }
+            )
+        }
     }
 }
 

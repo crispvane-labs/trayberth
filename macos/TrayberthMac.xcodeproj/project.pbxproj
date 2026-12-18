@@ -16,6 +16,9 @@
 		BB0100070000000000000001 /* FoodCourtSquareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200070000000000000001 /* FoodCourtSquareView.swift */; };
 		BB0100080000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB0200080000000000000001 /* Assets.xcassets */; };
 		BB0100090000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BB0200090000000000000001 /* PrivacyInfo.xcprivacy */; };
+		BB0100100000000000000001 /* HelpCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200120000000000000001 /* HelpCatalog.swift */; };
+		BB0100110000000000000001 /* MacSettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200130000000000000001 /* MacSettingsSheetView.swift */; };
+		BB0100120000000000000001 /* MacHelpSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200140000000000000001 /* MacHelpSheetView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +34,9 @@
 		BB0200090000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		BB0200100000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BB0200110000000000000001 /* TrayberthMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TrayberthMac.entitlements; sourceTree = "<group>"; };
+		BB0200120000000000000001 /* HelpCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HelpCatalog.swift; path = ../ios/Trayberth/Domain/HelpCatalog.swift; sourceTree = SOURCE_ROOT; };
+		BB0200130000000000000001 /* MacSettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSettingsSheetView.swift; sourceTree = "<group>"; };
+		BB0200140000000000000001 /* MacHelpSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacHelpSheetView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,6 +64,8 @@
 			children = (
 				BB0200010000000000000001 /* TrayberthMacApp.swift */,
 				BB0200020000000000000001 /* MacFloorPlanView.swift */,
+				BB0200130000000000000001 /* MacSettingsSheetView.swift */,
+				BB0200140000000000000001 /* MacHelpSheetView.swift */,
 				BB0200080000000000000001 /* Assets.xcassets */,
 				BB0200090000000000000001 /* PrivacyInfo.xcprivacy */,
 				BB0200100000000000000001 /* Info.plist */,
@@ -78,6 +86,7 @@
 			isa = PBXGroup;
 			children = (
 				BB0200030000000000000001 /* OrganicGelEngine.swift */,
+				BB0200120000000000000001 /* HelpCatalog.swift */,
 				BB0200040000000000000001 /* LocalPreferencesStore.swift */,
 				BB0200050000000000000001 /* TrayberthViewModel.swift */,
 				BB0200060000000000000001 /* TrayberthTheme.swift */,
@@ -158,6 +167,9 @@
 				BB0100050000000000000001 /* TrayberthViewModel.swift in Sources */,
 				BB0100060000000000000001 /* TrayberthTheme.swift in Sources */,
 				BB0100070000000000000001 /* FoodCourtSquareView.swift in Sources */,
+				BB0100100000000000000001 /* HelpCatalog.swift in Sources */,
+				BB0100110000000000000001 /* MacSettingsSheetView.swift in Sources */,
+				BB0100120000000000000001 /* MacHelpSheetView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
