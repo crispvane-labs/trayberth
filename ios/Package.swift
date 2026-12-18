@@ -21,9 +21,12 @@ let package = Package(
                 "TrayberthApp.swift",
                 "UI/FloorPlanView.swift",
                 "UI/Theme/TrayberthTheme.swift",
-                "UI/Components/FoodCourtSquareView.swift"
+                "UI/Components/FoodCourtSquareView.swift",
+                "UI/Components/AvailabilityLegendView.swift",
+                "UI/Components/SettingsSheetView.swift"
             ],
             sources: [
+                "Data/LocalPreferencesStore.swift",
                 "Domain/OrganicGelEngine.swift",
                 "UI/TrayberthViewModel.swift"
             ]

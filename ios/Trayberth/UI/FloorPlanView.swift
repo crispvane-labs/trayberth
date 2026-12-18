@@ -3,6 +3,7 @@ import SwiftUI
 public struct FloorPlanView: View {
     @Bindable var viewModel: TrayberthViewModel
     @FocusState private var isInputFocused: Bool
+    @State private var showSettings = false
 
     public init(viewModel: TrayberthViewModel) {
         self.viewModel = viewModel
@@ -19,15 +20,25 @@ public struct FloorPlanView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    // Header subtitle directly below Trayberth title
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Trayberth")
-                            .font(.title2.bold())
-                            .lineLimit(1)
-                        Text("Food Court Available Table Finder")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                    // Header row: Trayberth + subtitle on left; Settings on right (Help added left of Settings in Feature 3)
+                    HStack(alignment: .center, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Trayberth")
+                                .font(.title2.bold())
+                                .lineLimit(1)
+                            Text("Food Court Available Table Finder")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+
+                        Spacer(minLength: 8)
+
+                        Button("Settings") {
+                            isInputFocused = false
+                            showSettings = true
+                        }
+                        .buttonStyle(TrayberthMonochromeButtonStyle(minHeight: 48, horizontalPadding: 14))
                     }
 
                     // Single digits-only numeric textbox above the square
@@ -83,6 +94,14 @@ public struct FloorPlanView: View {
                         stallBorders: viewModel.stallBorders
                     )
                     .padding(.top, 4)
+
+                    // Colour & pattern legend card (WCAG 2.2 AA & VoiceOver)
+                    AvailabilityLegendView(
+                        availableCount: viewModel.availableCount,
+                        unavailableCount: viewModel.cluster.unavailableCount,
+                        availabilityPercent: viewModel.availabilityPercent
+                    )
+                    .padding(.top, 4)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -94,6 +113,15 @@ public struct FloorPlanView: View {
                         isInputFocused = false
                     }
                 }
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsSheetView(
+                    themeMode: viewModel.themeMode,
+                    stallBorders: viewModel.stallBorders,
+                    onSelectThemeMode: viewModel.onThemeModeSelected,
+                    onSaveStallBorders: viewModel.onSaveStallBorders,
+                    onResetStallBorders: viewModel.onResetStallBorders
+                )
             }
         }
     }

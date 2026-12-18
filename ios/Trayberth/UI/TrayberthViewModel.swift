@@ -12,7 +12,9 @@ public final class TrayberthViewModel {
     public private(set) var validationError: String?
     public private(set) var cluster: GelCluster
     public private(set) var stallBorders: StallBorders
+    public private(set) var themeMode: ThemeMode
 
+    private let preferencesStore: PreferencesStore
     private let seedSupplier: () -> UInt64
 
     public var availabilityPercent: Int {
@@ -22,14 +24,20 @@ public final class TrayberthViewModel {
         return min(99, max(1, rounded))
     }
 
-    public init(seedSupplier: @escaping () -> UInt64 = TrayberthViewModel.defaultSeedSupplier()) {
+    public init(
+        preferencesStore: PreferencesStore = UserDefaultsPreferencesStore(),
+        seedSupplier: @escaping () -> UInt64 = TrayberthViewModel.defaultSeedSupplier()
+    ) {
+        self.preferencesStore = preferencesStore
         self.seedSupplier = seedSupplier
-        self.inputText = String(Self.defaultAvailableTables)
-        self.availableCount = Self.defaultAvailableTables
+        let saved = preferencesStore.load()
+        self.inputText = String(saved.lastAvailableCount)
+        self.availableCount = saved.lastAvailableCount
         self.validationError = nil
-        self.stallBorders = StallBorders()
+        self.stallBorders = saved.stallBorders
+        self.themeMode = saved.themeMode
         self.cluster = OrganicGelEngine.generate(
-            availableCount: Self.defaultAvailableTables,
+            availableCount: saved.lastAvailableCount,
             seed: seedSupplier()
         )
     }
@@ -58,11 +66,34 @@ public final class TrayberthViewModel {
         availableCount = parsed
         validationError = nil
         cluster = nextCluster
+        preferencesStore.saveLastAvailableCount(parsed)
     }
 
     public func onShuffleSpot() {
         guard availableCount > 0 else { return }
         cluster = generateDistinctCluster(count: availableCount, previous: cluster)
+    }
+
+    public func onThemeModeSelected(_ mode: ThemeMode) {
+        themeMode = mode
+        preferencesStore.saveThemeMode(mode)
+    }
+
+    public func onSaveStallBorders(top: String, bottom: String, left: String, right: String) {
+        let sanitized = StallBorders(
+            top: TrayberthPreferences.sanitizeStallName(top, fallback: StallBorders.defaultTop),
+            bottom: TrayberthPreferences.sanitizeStallName(bottom, fallback: StallBorders.defaultBottom),
+            left: TrayberthPreferences.sanitizeStallName(left, fallback: StallBorders.defaultLeft),
+            right: TrayberthPreferences.sanitizeStallName(right, fallback: StallBorders.defaultRight)
+        )
+        stallBorders = sanitized
+        preferencesStore.saveStallBorders(sanitized)
+    }
+
+    public func onResetStallBorders() {
+        let defaults = StallBorders()
+        stallBorders = defaults
+        preferencesStore.saveStallBorders(defaults)
     }
 
     private func generateDistinctCluster(count: Int, previous: GelCluster) -> GelCluster {

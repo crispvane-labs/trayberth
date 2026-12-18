@@ -59,12 +59,15 @@ final class OrganicGelEngineTests: XCTestCase {
 @MainActor
 final class TrayberthViewModelTests: XCTestCase {
 
-    private func makeViewModel() -> TrayberthViewModel {
+    private func makeViewModel(store: InMemoryPreferencesStore = InMemoryPreferencesStore()) -> TrayberthViewModel {
         var seed: UInt64 = 100
-        return TrayberthViewModel(seedSupplier: {
-            seed &+= 7919
-            return seed
-        })
+        return TrayberthViewModel(
+            preferencesStore: store,
+            seedSupplier: {
+                seed &+= 7919
+                return seed
+            }
+        )
     }
 
     func testInitialStateUsesTrademarkFreeDefaultsAnd22Tables() {
@@ -128,5 +131,32 @@ final class TrayberthViewModelTests: XCTestCase {
         XCTAssertEqual(vm.availableCount, 18)
         XCTAssertEqual(vm.cluster.availableCells.count, 18)
         XCTAssertNotEqual(before, vm.cluster.availableCells)
+    }
+
+    func testSettingsPersistThemeCustomStallsAndCountAcrossRestarts() {
+        let sharedStore = InMemoryPreferencesStore()
+        let vm1 = makeViewModel(store: sharedStore)
+
+        vm1.onThemeModeSelected(.dark)
+        vm1.onSaveStallBorders(
+            top: "  Ramen House \n",
+            bottom: "",
+            left: "Cafe\u{202E}Reversed",
+            right: String(repeating: "🍜", count: 35)
+        )
+        vm1.onInputChanged("55")
+
+        // Simulate cold restart reading from the same store
+        let vm2 = makeViewModel(store: sharedStore)
+        XCTAssertEqual(vm2.themeMode, .dark)
+        XCTAssertEqual(vm2.stallBorders.top, "Ramen House")
+        XCTAssertEqual(vm2.stallBorders.bottom, StallBorders.defaultBottom)
+        XCTAssertEqual(vm2.stallBorders.left, "CafeReversed")
+        XCTAssertEqual(vm2.stallBorders.right.unicodeScalars.count, 28)
+        XCTAssertEqual(vm2.availableCount, 55)
+        XCTAssertEqual(vm2.inputText, "55")
+
+        vm2.onResetStallBorders()
+        XCTAssertEqual(vm2.stallBorders, StallBorders())
     }
 }
