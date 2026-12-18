@@ -25,6 +25,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.crispvanelabs.trayberth.data.ThemeMode
@@ -81,7 +83,8 @@ fun SettingsSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ThemeMode.entries.forEach { mode ->
-                    val label = if (themeMode == mode) "✓ ${mode.label}" else mode.label
+                    val isSelected = themeMode == mode
+                    val label = if (isSelected) "✓ ${mode.label}" else mode.label
                     Button(
                         onClick = { onSelectThemeMode(mode) },
                         colors = buttonColors,
@@ -89,6 +92,7 @@ fun SettingsSheet(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
+                            .semantics { selected = isSelected }
                     ) {
                         Text(label)
                     }
@@ -117,25 +121,25 @@ fun SettingsSheet(
             StallNameField(
                 label = "Top Border Stall",
                 value = topInput,
-                onValueChange = { topInput = it.take(TrayberthPreferences.MAX_STALL_NAME_LENGTH) }
+                onValueChange = { topInput = TrayberthPreferences.sanitizeLiveStallInput(it) }
             )
             Spacer(modifier = Modifier.height(8.dp))
             StallNameField(
                 label = "Bottom Border Stall",
                 value = bottomInput,
-                onValueChange = { bottomInput = it.take(TrayberthPreferences.MAX_STALL_NAME_LENGTH) }
+                onValueChange = { bottomInput = TrayberthPreferences.sanitizeLiveStallInput(it) }
             )
             Spacer(modifier = Modifier.height(8.dp))
             StallNameField(
                 label = "Left Border Stall",
                 value = leftInput,
-                onValueChange = { leftInput = it.take(TrayberthPreferences.MAX_STALL_NAME_LENGTH) }
+                onValueChange = { leftInput = TrayberthPreferences.sanitizeLiveStallInput(it) }
             )
             Spacer(modifier = Modifier.height(8.dp))
             StallNameField(
                 label = "Right Border Stall",
                 value = rightInput,
-                onValueChange = { rightInput = it.take(TrayberthPreferences.MAX_STALL_NAME_LENGTH) }
+                onValueChange = { rightInput = TrayberthPreferences.sanitizeLiveStallInput(it) }
             )
 
             Spacer(modifier = Modifier.height(16.dp))

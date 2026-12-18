@@ -12,13 +12,16 @@ import com.crispvanelabs.trayberth.domain.OrganicGelEngine
 import com.crispvanelabs.trayberth.domain.StallBorders
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.roundToInt
 
 data class TrayberthUiState(
     val inputText: String = DEFAULT_AVAILABLE_TABLES.toString(),
@@ -29,10 +32,12 @@ data class TrayberthUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM
 ) {
     val availabilityPercent: Int
-        get() = if (availableCount == 0) {
-            0
-        } else {
-            ((availableCount * 100f) / OrganicGelEngine.TOTAL_TABLES).toInt().coerceIn(1, 100)
+        get() = when {
+            availableCount <= 0 -> 0
+            availableCount >= OrganicGelEngine.TOTAL_TABLES -> 100
+            else -> ((availableCount * 100.0) / OrganicGelEngine.TOTAL_TABLES)
+                .roundToInt()
+                .coerceIn(1, 99)
         }
 
     companion object {
@@ -56,10 +61,23 @@ class TrayberthViewModel(
     )
     val uiState: StateFlow<TrayberthUiState> = _uiState.asStateFlow()
 
+    // Prevent an asynchronous initial DataStore load from overwriting in-session edits
+    private val userEditedAvailability = AtomicBoolean(false)
+    private val userEditedTheme = AtomicBoolean(false)
+    private val userEditedStalls = AtomicBoolean(false)
+
+    // Conflated single-writer channel ensures rapid keystrokes persist strictly in order
+    private val pendingCountWrites = Channel<Int>(Channel.CONFLATED)
+
     init {
         viewModelScope.launch(ioDispatcher) {
-            val saved = preferencesStore.preferencesFlow.first()
-            applyLoadedPreferences(saved)
+            for (count in pendingCountWrites) {
+                runCatching { preferencesStore.setLastAvailableCount(count) }
+            }
+        }
+        viewModelScope.launch(ioDispatcher) {
+            runCatching { preferencesStore.preferencesFlow.first() }
+                .onSuccess { saved -> applyLoadedPreferences(saved) }
         }
     }
 
@@ -69,25 +87,27 @@ class TrayberthViewModel(
             OrganicGelEngine.MAX_AVAILABLE_TABLES
         )
         _uiState.update { current ->
-            val updatedCluster = if (count != current.availableCount) {
+            val applyCount = !userEditedAvailability.get()
+            val updatedCluster = if (applyCount && count != current.availableCount) {
                 OrganicGelEngine.generate(count, seed = seedSupplier())
             } else {
                 current.cluster
             }
             current.copy(
-                inputText = count.toString(),
-                availableCount = count,
-                validationError = null,
+                inputText = if (applyCount) count.toString() else current.inputText,
+                availableCount = if (applyCount) count else current.availableCount,
+                validationError = if (applyCount) null else current.validationError,
                 cluster = updatedCluster,
-                stallBorders = prefs.stallBorders,
-                themeMode = prefs.themeMode
+                stallBorders = if (!userEditedStalls.get()) prefs.stallBorders else current.stallBorders,
+                themeMode = if (!userEditedTheme.get()) prefs.themeMode else current.themeMode
             )
         }
     }
 
     fun onInputChanged(rawInput: String) {
-        // Strictly accept digits only; strip any non-numeric characters immediately
-        val digitsOnly = rawInput.filter { it.isDigit() }.take(MAX_INPUT_LENGTH)
+        userEditedAvailability.set(true)
+        // Strictly accept ASCII digits 0-9 only; strip all other characters immediately
+        val digitsOnly = rawInput.filter { it in '0'..'9' }.take(MAX_INPUT_LENGTH)
 
         if (digitsOnly.isEmpty()) {
             _uiState.update {
@@ -124,14 +144,13 @@ class TrayberthViewModel(
                 cluster = nextCluster
             )
         }
-        viewModelScope.launch(ioDispatcher) {
-            preferencesStore.setLastAvailableCount(parsed)
-        }
+        pendingCountWrites.trySend(parsed)
     }
 
     fun onShuffleSpot() {
         val current = _uiState.value
         if (current.availableCount <= 0) return
+        userEditedAvailability.set(true)
         val nextCluster = generateDistinctCluster(
             count = current.availableCount,
             previous = current.cluster
@@ -142,13 +161,15 @@ class TrayberthViewModel(
     }
 
     fun onThemeModeSelected(mode: ThemeMode) {
+        userEditedTheme.set(true)
         _uiState.update { it.copy(themeMode = mode) }
         viewModelScope.launch(ioDispatcher) {
-            preferencesStore.setThemeMode(mode)
+            runCatching { preferencesStore.setThemeMode(mode) }
         }
     }
 
     fun onSaveStallBorders(top: String, bottom: String, left: String, right: String) {
+        userEditedStalls.set(true)
         val sanitized = StallBorders(
             top = TrayberthPreferences.sanitizeStallName(top, StallBorders.DEFAULT_TOP),
             bottom = TrayberthPreferences.sanitizeStallName(bottom, StallBorders.DEFAULT_BOTTOM),
@@ -157,15 +178,16 @@ class TrayberthViewModel(
         )
         _uiState.update { it.copy(stallBorders = sanitized) }
         viewModelScope.launch(ioDispatcher) {
-            preferencesStore.setStallBorders(sanitized)
+            runCatching { preferencesStore.setStallBorders(sanitized) }
         }
     }
 
     fun onResetStallBorders() {
+        userEditedStalls.set(true)
         val defaults = StallBorders()
         _uiState.update { it.copy(stallBorders = defaults) }
         viewModelScope.launch(ioDispatcher) {
-            preferencesStore.setStallBorders(defaults)
+            runCatching { preferencesStore.setStallBorders(defaults) }
         }
     }
 

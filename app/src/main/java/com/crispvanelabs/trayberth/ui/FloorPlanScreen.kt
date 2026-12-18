@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.crispvanelabs.trayberth.ui.components.AvailabilityLegend
 import com.crispvanelabs.trayberth.ui.components.FoodCourtSquareCanvas
@@ -59,17 +60,21 @@ fun FloorPlanScreen(
                     Column {
                         Text(
                             text = "Trayberth",
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "Food Court Available Table Finder",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 },
                 actions = {
-                    // Alphabetically ordered menu bar row: Help, Settings
+                    // Alphabetically ordered menu bar row: Help, Settings (>= 48dp touch targets)
                     Button(
                         onClick = {
                             focusManager.clearFocus()
@@ -77,7 +82,7 @@ fun FloorPlanScreen(
                         },
                         colors = buttonColors,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        modifier = Modifier.heightIn(min = 40.dp)
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text("Help")
                     }
@@ -91,7 +96,7 @@ fun FloorPlanScreen(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         modifier = Modifier
                             .padding(end = 8.dp)
-                            .heightIn(min = 40.dp)
+                            .heightIn(min = 48.dp)
                     ) {
                         Text("Settings")
                     }
@@ -111,7 +116,7 @@ fun FloorPlanScreen(
             OutlinedTextField(
                 value = state.inputText,
                 onValueChange = { raw ->
-                    viewModel.onInputChanged(raw.filter { it.isDigit() })
+                    viewModel.onInputChanged(raw.filter { it in '0'..'9' })
                 },
                 label = {
                     Text("Enter the number of available tables (between 1 to 88)")

@@ -42,20 +42,20 @@ object HelpCatalog {
         HelpTopic(
             id = "privacy_security",
             title = "Privacy & Security",
-            summary = "100% offline, zero-PII, zero-permission architecture with local-only preferences.",
-            body = "Trayberth requests zero Android permissions, runs 100% offline, and collects, stores, or transmits zero personal information (PII). No automated decision-making (ADM) affecting legal or significant rights is performed. Only your Light/Dark mode, custom border stall names, and last table count are saved locally on-device. Full policy: $PRIVACY_URL"
+            summary = "100% offline, zero user-granted permissions, local-only preferences.",
+            body = "Trayberth requests zero user-granted, dangerous, or network permissions, runs 100% offline, and transmits zero data off-device. No automated decision-making (ADM) affecting legal or significant rights is performed. Only your Light/Dark mode, optional user-entered border stall labels (please avoid entering sensitive personal data), and last valid table count are saved locally on-device and excluded from cloud backup and device-to-device transfer. Full policy: $PRIVACY_URL"
         ),
         HelpTopic(
             id = "report_concern",
             title = "Report a Concern",
             summary = "How to report bugs, accessibility issues, or security vulnerabilities.",
-            body = "To report a bug, accessibility barrier, or security concern, visit our support page at $SUPPORT_URL. Security vulnerabilities are triaged under our 24h/72h disclosure policy documented in SECURITY.md."
+            body = "To report a bug, accessibility barrier, or security concern, visit our support page at $SUPPORT_URL. Security reports are handled under our 24h acknowledgement / 72h triage coordinated vulnerability disclosure (CVD) policy documented in SECURITY.md."
         ),
         HelpTopic(
             id = "third_party_notices",
             title = "Third Party Notices & Consent",
-            summary = "Open-source library attributions (Kotlin, Jetpack Compose, AndroidX, Material 3) and zero-tracking notice.",
-            body = "Trayberth uses open-source libraries licensed under the Apache License 2.0, including Kotlin Standard Library, AndroidX Core, Jetpack Compose, Material 3, AndroidX Lifecycle, and Jetpack DataStore. No third-party analytics, ad SDKs, or external AI endpoints are integrated, so no third-party data-sharing consent is required."
+            summary = "Open-source library attributions (Apache-2.0 and BSD-3-Clause) and zero-tracking notice.",
+            body = "Trayberth uses open-source libraries under Apache License 2.0 (Kotlin Standard Library, kotlinx.coroutines, AndroidX Core, Jetpack Compose, Material 3, AndroidX Lifecycle, Jetpack DataStore, Okio, JSpecify) and BSD-3-Clause (androidx.datastore:datastore-preferences-external-protobuf, repackaged Protocol Buffers — Copyright Google Inc., all rights reserved). See THIRD_PARTY_NOTICES.md for full licence text. No third-party analytics, ad SDKs, or cloud AI endpoints are integrated."
         )
     ).sortedBy { it.title.lowercase() }
 }

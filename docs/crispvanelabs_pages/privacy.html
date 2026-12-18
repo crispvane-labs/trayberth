@@ -60,26 +60,27 @@
         <strong>Android Package:</strong> <code>com.crispvanelabs.trayberth</code>
       </p>
 
-      <h2>1. Summary — Zero Personal Data Collected (Zero-PII)</h2>
+      <h2>1. Summary &mdash; Zero Off-Device Data Collection</h2>
       <p>
         <strong>Trayberth</strong> is a 100% offline Android application that requests
-        <strong>zero Android permissions</strong>. CrispVane Labs does not collect, store on external
+        <strong>zero user-granted, dangerous, or network permissions</strong>. CrispVane Labs does not collect, store on external
         servers, sell, rent, or share any personal information, device identifiers, location data,
         camera or microphone data, usage analytics, or crash telemetry.
       </p>
 
       <h2>2. Local On-Device Storage Only</h2>
       <p>
-        Trayberth stores only three non-personal interface preferences locally on your device using
+        Trayberth stores only three preferences locally on your device using
         Android Jetpack DataStore Preferences:
       </p>
       <ul>
         <li>Your chosen appearance mode (System, Light, or Dark).</li>
-        <li>Your optional custom names for the four food court border stalls.</li>
+        <li>Your optional user-entered custom names for the four food court border stalls (please avoid entering sensitive personal information).</li>
         <li>Your last valid entered available table count (1 to 88).</li>
       </ul>
       <p>
-        These preferences never leave your device and are permanently erased when you clear app
+        These preferences are excluded from Android cloud backup and Android 12+ device-to-device
+        transfer, never leave your device, and are permanently erased when you clear app
         storage or uninstall Trayberth.
       </p>
 

@@ -65,26 +65,15 @@ fun FoodCourtSquareCanvas(
     val greenFill = if (isDark) TrayberthColors.GelGreenDarkFill else TrayberthColors.GelGreenFill
     val borderStroke = if (isDark) TrayberthColors.SquareDarkBorder else TrayberthColors.SquareBorder
 
-    val reduceMotion = remember(context) {
-        try {
-            Settings.Global.getFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f
-            ) == 0f
-        } catch (_: Exception) {
-            false
-        }
-    }
-
     var previousCells by remember { mutableStateOf(cluster.availableCells) }
     var targetCells by remember { mutableStateOf(cluster.availableCells) }
     val morphProgress = remember { Animatable(1f) }
 
-    LaunchedEffect(cluster.seed, cluster.availableCount, reduceMotion) {
+    LaunchedEffect(cluster.seed, cluster.availableCount) {
         if (cluster.availableCells != targetCells) {
             previousCells = targetCells
             targetCells = cluster.availableCells
+            val reduceMotion = isReducedMotionEnabled(context)
             if (reduceMotion) {
                 morphProgress.snapTo(1f)
             } else {
@@ -97,10 +86,11 @@ fun FoodCourtSquareCanvas(
         }
     }
 
+    val zoneLabel = if (cluster.zoneCount == 1) "1 green zone" else "${cluster.zoneCount} green zones"
     val mapDescription = "Food court 2D floor plan square. " +
         "Top border: ${stallBorders.top}. Bottom border: ${stallBorders.bottom}. " +
         "Left border: ${stallBorders.left}. Right border: ${stallBorders.right}. " +
-        "${cluster.availableCount} of ${OrganicGelEngine.TOTAL_TABLES} tables available in solid green; " +
+        "${cluster.availableCount} of ${OrganicGelEngine.TOTAL_TABLES} tables available in solid green ($zoneLabel); " +
         "${cluster.unavailableCount} tables unavailable in red with diagonal lines."
 
     Column(
@@ -370,6 +360,14 @@ private fun DrawScope.drawAvailableGreenGel(
         }
     }
 
+    // Draw outer white rim FIRST at double width so the opaque green fill covers all interior
+    // cell/bridge contours completely (true zero lines inside green + 2 dp crisp outer separator)
+    drawPath(
+        path = gelPath,
+        color = greenRim,
+        style = Stroke(width = 4.dp.toPx())
+    )
+
     // Solid green gel fill (strictly zero lines inside)
     drawPath(path = gelPath, color = greenFill)
 
@@ -384,11 +382,22 @@ private fun DrawScope.drawAvailableGreenGel(
             size = size
         )
     }
+}
 
-    // Crisp outer rim to separate green gel cleanly from red diagonal hatch
-    drawPath(
-        path = gelPath,
-        color = greenRim,
-        style = Stroke(width = 1.5.dp.toPx())
-    )
+private fun isReducedMotionEnabled(context: android.content.Context): Boolean {
+    return try {
+        val animatorScale = Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        )
+        val transitionScale = Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.TRANSITION_ANIMATION_SCALE,
+            1f
+        )
+        animatorScale == 0f || transitionScale == 0f
+    } catch (_: Exception) {
+        false
+    }
 }

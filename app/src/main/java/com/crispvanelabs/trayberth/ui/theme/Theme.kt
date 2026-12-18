@@ -14,16 +14,17 @@ import androidx.compose.ui.graphics.Color
 val LocalTrayberthDarkTheme = staticCompositionLocalOf { false }
 
 object TrayberthColors {
-    // High-contrast accessible gel palette (distinct hue + pattern)
+    // High-contrast WCAG 2.2 SC 1.4.11 compliant gel palette:
+    // White outer rim (>= 4.12:1 against greens, >= 5.62:1 against reds) + opaque stripes (>= 3.99:1)
     val GelGreenFill = Color(0xFF2E7D32)
     val GelGreenDarkFill = Color(0xFF388E3C)
     val GelGreenGloss = Color(0x55A5D6A7)
-    val GelGreenRim = Color(0xFF1B5E20)
+    val GelGreenRim = Color(0xFFFFFFFF)
 
     val GelRedFill = Color(0xFFC62828)
     val GelRedDarkFill = Color(0xFFB71C1C)
-    val GelRedStripe = Color(0xCCFFCDD2)
-    val GelRedDarkStripe = Color(0xCCFFAB91)
+    val GelRedStripe = Color(0xFFFFCDD2)
+    val GelRedDarkStripe = Color(0xFFFFCDD2)
     val SquareBorder = Color(0xFF263238)
     val SquareDarkBorder = Color(0xFFCFD8DC)
 }
