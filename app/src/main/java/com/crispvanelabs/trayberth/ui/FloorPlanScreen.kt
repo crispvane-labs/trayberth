@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.crispvanelabs.trayberth.ui.components.AvailabilityLegend
 import com.crispvanelabs.trayberth.ui.components.FoodCourtSquareCanvas
+import com.crispvanelabs.trayberth.ui.components.HelpSheet
 import com.crispvanelabs.trayberth.ui.components.SettingsSheet
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,6 +45,7 @@ fun FloorPlanScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val focusManager = LocalFocusManager.current
+    var showHelpSheet by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -56,7 +58,16 @@ fun FloorPlanScreen(
                     )
                 },
                 actions = {
-                    // Single Settings action (Help will be placed alphabetically to its left in Feature 4)
+                    // Alphabetically ordered menu bar row: Help, Settings
+                    TextButton(
+                        onClick = {
+                            focusManager.clearFocus()
+                            showHelpSheet = true
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text("Help")
+                    }
                     TextButton(
                         onClick = {
                             focusManager.clearFocus()
@@ -146,6 +157,12 @@ fun FloorPlanScreen(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+    }
+
+    if (showHelpSheet) {
+        HelpSheet(
+            onDismiss = { showHelpSheet = false }
+        )
     }
 
     if (showSettingsSheet) {
