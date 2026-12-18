@@ -1,0 +1,28 @@
+# Build outputs & Gradle
+.gradle/
+build/
+app/build/
+captures/
+dist/
+
+# Local environment & IDE (never commit local OS paths or secrets)
+local.properties
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+
+# Secrets, signing keys & certificates
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+*.key
+.env
+.env.*
+keystore.properties
+
+# OS artifacts
+.DS_Store
+Thumbs.db
