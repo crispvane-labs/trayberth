@@ -18,6 +18,8 @@
 		AA0100090000000000000001 /* LocalPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200100000000000000001 /* LocalPreferencesStore.swift */; };
 		AA0100100000000000000001 /* AvailabilityLegendView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200110000000000000001 /* AvailabilityLegendView.swift */; };
 		AA0100110000000000000001 /* SettingsSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200120000000000000001 /* SettingsSheetView.swift */; };
+		AA0100120000000000000001 /* HelpCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200130000000000000001 /* HelpCatalog.swift */; };
+		AA0100130000000000000001 /* HelpSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200140000000000000001 /* HelpSheetView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +36,8 @@
 		AA0200100000000000000001 /* LocalPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPreferencesStore.swift; sourceTree = "<group>"; };
 		AA0200110000000000000001 /* AvailabilityLegendView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvailabilityLegendView.swift; sourceTree = "<group>"; };
 		AA0200120000000000000001 /* SettingsSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheetView.swift; sourceTree = "<group>"; };
+		AA0200130000000000000001 /* HelpCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpCatalog.swift; sourceTree = "<group>"; };
+		AA0200140000000000000001 /* HelpSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpSheetView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -89,6 +93,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0200020000000000000001 /* OrganicGelEngine.swift */,
+				AA0200130000000000000001 /* HelpCatalog.swift */,
 			);
 			path = Domain;
 			sourceTree = "<group>";
@@ -118,6 +123,7 @@
 				AA0200050000000000000001 /* FoodCourtSquareView.swift */,
 				AA0200110000000000000001 /* AvailabilityLegendView.swift */,
 				AA0200120000000000000001 /* SettingsSheetView.swift */,
+				AA0200140000000000000001 /* HelpSheetView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -196,6 +202,8 @@
 				AA0100090000000000000001 /* LocalPreferencesStore.swift in Sources */,
 				AA0100100000000000000001 /* AvailabilityLegendView.swift in Sources */,
 				AA0100110000000000000001 /* SettingsSheetView.swift in Sources */,
+				AA0100120000000000000001 /* HelpCatalog.swift in Sources */,
+				AA0100130000000000000001 /* HelpSheetView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

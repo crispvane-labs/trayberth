@@ -3,6 +3,7 @@ import SwiftUI
 public struct FloorPlanView: View {
     @Bindable var viewModel: TrayberthViewModel
     @FocusState private var isInputFocused: Bool
+    @State private var showHelp = false
     @State private var showSettings = false
 
     public init(viewModel: TrayberthViewModel) {
@@ -34,11 +35,18 @@ public struct FloorPlanView: View {
 
                         Spacer(minLength: 8)
 
+                        // Alphabetically ordered menu bar row: Help, Settings
+                        Button("Help") {
+                            isInputFocused = false
+                            showHelp = true
+                        }
+                        .buttonStyle(TrayberthMonochromeButtonStyle(minHeight: 48, horizontalPadding: 12))
+
                         Button("Settings") {
                             isInputFocused = false
                             showSettings = true
                         }
-                        .buttonStyle(TrayberthMonochromeButtonStyle(minHeight: 48, horizontalPadding: 14))
+                        .buttonStyle(TrayberthMonochromeButtonStyle(minHeight: 48, horizontalPadding: 12))
                     }
 
                     // Single digits-only numeric textbox above the square
@@ -113,6 +121,9 @@ public struct FloorPlanView: View {
                         isInputFocused = false
                     }
                 }
+            }
+            .sheet(isPresented: $showHelp) {
+                HelpSheetView()
             }
             .sheet(isPresented: $showSettings) {
                 SettingsSheetView(

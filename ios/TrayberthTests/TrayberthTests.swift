@@ -159,4 +159,12 @@ final class TrayberthViewModelTests: XCTestCase {
         vm2.onResetStallBorders()
         XCTAssertEqual(vm2.stallBorders, StallBorders())
     }
+
+    func testHelpCatalogHasSixAlphabeticalTopicsWithoutSearchOperators() {
+        let titles = HelpCatalog.topics.map(\.title)
+        XCTAssertEqual(titles.count, 6)
+        XCTAssertEqual(titles, titles.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending })
+        XCTAssertFalse(titles.contains("Insert Search Operator"))
+        XCTAssertFalse(titles.contains("Search Operator & Command Reference"))
+    }
 }

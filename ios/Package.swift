@@ -23,10 +23,12 @@ let package = Package(
                 "UI/Theme/TrayberthTheme.swift",
                 "UI/Components/FoodCourtSquareView.swift",
                 "UI/Components/AvailabilityLegendView.swift",
-                "UI/Components/SettingsSheetView.swift"
+                "UI/Components/SettingsSheetView.swift",
+                "UI/Components/HelpSheetView.swift"
             ],
             sources: [
                 "Data/LocalPreferencesStore.swift",
+                "Domain/HelpCatalog.swift",
                 "Domain/OrganicGelEngine.swift",
                 "UI/TrayberthViewModel.swift"
             ]
