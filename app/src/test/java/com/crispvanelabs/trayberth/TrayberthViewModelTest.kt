@@ -1,21 +1,33 @@
 package com.crispvanelabs.trayberth
 
+import com.crispvanelabs.trayberth.data.InMemoryPreferencesStore
+import com.crispvanelabs.trayberth.data.ThemeMode
+import com.crispvanelabs.trayberth.data.TrayberthPreferences
 import com.crispvanelabs.trayberth.domain.StallBorders
 import com.crispvanelabs.trayberth.ui.TrayberthViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TrayberthViewModelTest {
 
-    private fun createDeterministicViewModel(): TrayberthViewModel {
+    private fun createDeterministicViewModel(
+        store: InMemoryPreferencesStore = InMemoryPreferencesStore()
+    ): TrayberthViewModel {
         var seed = 100L
-        return TrayberthViewModel(seedSupplier = {
-            seed += 7919L
-            seed
-        })
+        return TrayberthViewModel(
+            preferencesStore = store,
+            seedSupplier = {
+                seed += 7919L
+                seed
+            },
+            ioDispatcher = Dispatchers.Unconfined
+        )
     }
 
     @Test
@@ -27,6 +39,7 @@ class TrayberthViewModelTest {
         assertEquals(22, state.availableCount)
         assertEquals(22, state.cluster.availableCells.size)
         assertNull(state.validationError)
+        assertEquals(ThemeMode.SYSTEM, state.themeMode)
         assertEquals(StallBorders.DEFAULT_TOP, state.stallBorders.top)
         assertEquals(StallBorders.DEFAULT_BOTTOM, state.stallBorders.bottom)
         assertEquals(StallBorders.DEFAULT_LEFT, state.stallBorders.left)
@@ -86,5 +99,38 @@ class TrayberthViewModelTest {
         vm.onInputChanged("88")
         assertEquals(100, vm.uiState.value.availabilityPercent)
         assertEquals("All areas open (100% of food court)", vm.uiState.value.nearestStallsSummary)
+    }
+
+    @Test
+    fun settingsPersistThemeCustomStallsAndLastCountAcrossRestarts() {
+        val sharedStore = InMemoryPreferencesStore()
+        val vm1 = createDeterministicViewModel(store = sharedStore)
+
+        vm1.onThemeModeSelected(ThemeMode.DARK)
+        vm1.onSaveStallBorders(
+            top = "  Ramen House \n",
+            bottom = "",
+            left = "Sushi Express",
+            right = "A Very Long Stall Name Exceeding Twenty Eight Characters"
+        )
+        vm1.onInputChanged("55")
+
+        // Simulate app restart with a fresh ViewModel reading the same store
+        val vm2 = createDeterministicViewModel(store = sharedStore)
+        val restored = vm2.uiState.value
+
+        assertEquals(ThemeMode.DARK, restored.themeMode)
+        assertEquals("Ramen House", restored.stallBorders.top)
+        assertEquals(StallBorders.DEFAULT_BOTTOM, restored.stallBorders.bottom)
+        assertEquals("Sushi Express", restored.stallBorders.left)
+        assertEquals(
+            TrayberthPreferences.MAX_STALL_NAME_LENGTH,
+            restored.stallBorders.right.length
+        )
+        assertEquals(55, restored.availableCount)
+        assertEquals("55", restored.inputText)
+
+        vm2.onResetStallBorders()
+        assertEquals(StallBorders(), vm2.uiState.value.stallBorders)
     }
 }

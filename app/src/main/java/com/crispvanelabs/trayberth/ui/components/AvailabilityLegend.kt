@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.crispvanelabs.trayberth.domain.OrganicGelEngine
+import com.crispvanelabs.trayberth.ui.theme.LocalTrayberthDarkTheme
 import com.crispvanelabs.trayberth.ui.theme.TrayberthColors
 
 @Composable
@@ -40,7 +41,7 @@ fun AvailabilityLegend(
     nearestStallsSummary: String,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalTrayberthDarkTheme.current
     val greenFill = if (isDark) TrayberthColors.GelGreenDarkFill else TrayberthColors.GelGreenFill
     val redFill = if (isDark) TrayberthColors.GelRedDarkFill else TrayberthColors.GelRedFill
     val redStripe = if (isDark) TrayberthColors.GelRedDarkStripe else TrayberthColors.GelRedStripe

@@ -48,6 +48,7 @@ import com.crispvanelabs.trayberth.domain.GelCluster
 import com.crispvanelabs.trayberth.domain.GridCell
 import com.crispvanelabs.trayberth.domain.OrganicGelEngine
 import com.crispvanelabs.trayberth.domain.StallBorders
+import com.crispvanelabs.trayberth.ui.theme.LocalTrayberthDarkTheme
 import com.crispvanelabs.trayberth.ui.theme.TrayberthColors
 import kotlin.math.min
 
@@ -59,7 +60,7 @@ fun FoodCourtSquareCanvas(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalTrayberthDarkTheme.current
     val redFill = if (isDark) TrayberthColors.GelRedDarkFill else TrayberthColors.GelRedFill
     val redStripe = if (isDark) TrayberthColors.GelRedDarkStripe else TrayberthColors.GelRedStripe
     val greenFill = if (isDark) TrayberthColors.GelGreenDarkFill else TrayberthColors.GelGreenFill
