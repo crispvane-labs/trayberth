@@ -1,6 +1,8 @@
 package com.crispvanelabs.trayberth.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -59,6 +61,26 @@ private val DarkColorScheme = darkColorScheme(
     error = Color(0xFFEF9A9A),
     onError = Color(0xFF4A0707)
 )
+
+@Composable
+fun trayberthButtonColors(): ButtonColors {
+    val isDark = LocalTrayberthDarkTheme.current
+    return if (isDark) {
+        ButtonDefaults.buttonColors(
+            containerColor = Color.White,
+            contentColor = Color.Black,
+            disabledContainerColor = Color(0xFF9E9E9E),
+            disabledContentColor = Color.Black
+        )
+    } else {
+        ButtonDefaults.buttonColors(
+            containerColor = Color.Black,
+            contentColor = Color.White,
+            disabledContainerColor = Color(0xFF616161),
+            disabledContentColor = Color.White
+        )
+    }
+}
 
 @Composable
 fun TrayberthTheme(

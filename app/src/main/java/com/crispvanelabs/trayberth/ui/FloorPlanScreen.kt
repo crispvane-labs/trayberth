@@ -2,6 +2,7 @@ package com.crispvanelabs.trayberth.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,16 +10,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -37,6 +39,7 @@ import com.crispvanelabs.trayberth.ui.components.AvailabilityLegend
 import com.crispvanelabs.trayberth.ui.components.FoodCourtSquareCanvas
 import com.crispvanelabs.trayberth.ui.components.HelpSheet
 import com.crispvanelabs.trayberth.ui.components.SettingsSheet
+import com.crispvanelabs.trayberth.ui.theme.trayberthButtonColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,33 +50,48 @@ fun FloorPlanScreen(
     val focusManager = LocalFocusManager.current
     var showHelpSheet by remember { mutableStateOf(false) }
     var showSettingsSheet by remember { mutableStateOf(false) }
+    val buttonColors = trayberthButtonColors()
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "Trayberth",
-                        fontWeight = FontWeight.Bold
-                    )
+                    Column {
+                        Text(
+                            text = "Trayberth",
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Food Court Available Table Finder",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 },
                 actions = {
                     // Alphabetically ordered menu bar row: Help, Settings
-                    TextButton(
+                    Button(
                         onClick = {
                             focusManager.clearFocus()
                             showHelpSheet = true
                         },
-                        modifier = Modifier.heightIn(min = 48.dp)
+                        colors = buttonColors,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.heightIn(min = 40.dp)
                     ) {
                         Text("Help")
                     }
-                    TextButton(
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Button(
                         onClick = {
                             focusManager.clearFocus()
                             showSettingsSheet = true
                         },
-                        modifier = Modifier.heightIn(min = 48.dp)
+                        colors = buttonColors,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .heightIn(min = 40.dp)
                     ) {
                         Text("Settings")
                     }
@@ -89,10 +107,12 @@ fun FloorPlanScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Single textbox above the square + Shuffle Spot button
+            // Single digits-only numeric textbox above the square + Shuffle Spot button
             OutlinedTextField(
                 value = state.inputText,
-                onValueChange = viewModel::onInputChanged,
+                onValueChange = { raw ->
+                    viewModel.onInputChanged(raw.filter { it.isDigit() })
+                },
                 label = {
                     Text("Enter the number of available tables (between 1 to 88)")
                 },
@@ -102,6 +122,8 @@ fun FloorPlanScreen(
                     val error = state.validationError
                     if (error != null) {
                         Text(text = error)
+                    } else if (state.availableCount == 0) {
+                        Text(text = "No tables entered — 100% unavailable (red with diagonal lines)")
                     } else {
                         Text(
                             text = "${state.availableCount} of 88 available (solid green) • " +
@@ -125,11 +147,13 @@ fun FloorPlanScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                FilledTonalButton(
+                Button(
                     onClick = {
                         focusManager.clearFocus()
                         viewModel.onShuffleSpot()
                     },
+                    enabled = state.availableCount > 0,
+                    colors = buttonColors,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text("Shuffle Spot")
@@ -142,18 +166,16 @@ fun FloorPlanScreen(
             FoodCourtSquareCanvas(
                 cluster = state.cluster,
                 stallBorders = state.stallBorders,
-                nearestStallsSummary = state.nearestStallsSummary,
                 modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Concise colour/pattern legend + live nearest-stall readout (WCAG 2.2 AA & TalkBack)
+            // Concise colour/pattern legend (WCAG 2.2 AA & TalkBack)
             AvailabilityLegend(
                 availableCount = state.availableCount,
                 unavailableCount = state.cluster.unavailableCount,
                 availabilityPercent = state.availabilityPercent,
-                nearestStallsSummary = state.nearestStallsSummary,
                 modifier = Modifier.fillMaxWidth()
             )
         }

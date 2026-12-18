@@ -1,9 +1,6 @@
 package com.crispvanelabs.trayberth
 
-import com.crispvanelabs.trayberth.domain.GelCluster
-import com.crispvanelabs.trayberth.domain.GridCell
 import com.crispvanelabs.trayberth.domain.OrganicGelEngine
-import com.crispvanelabs.trayberth.domain.StallBorders
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -18,13 +15,27 @@ class OrganicGelEngineTest {
     }
 
     @Test
-    fun everyValidCountFrom1To88ProducesExactContiguousInBoundsCluster() {
+    fun zeroAvailableTablesProducesEmptyGreenClusterAnd88Unavailable() {
+        val cluster = OrganicGelEngine.generate(availableCount = 0, seed = 1L)
+        assertEquals(0, cluster.availableCount)
+        assertTrue(cluster.availableCells.isEmpty())
+        assertEquals(88, cluster.unavailableCount)
+        assertEquals(0, cluster.zoneCount)
+    }
+
+    @Test
+    fun everyValidCountFrom1To88ProducesExactInBoundsCellsAndValidZoneCount() {
         for (n in 1..88) {
             val cluster = OrganicGelEngine.generate(availableCount = n, seed = 1000L + n)
             assertEquals("Expected exact availableCount for n=$n", n, cluster.availableCount)
             assertEquals("Expected exact cell count for n=$n", n, cluster.availableCells.size)
             assertEquals("Expected sum == 88 for n=$n", 88, cluster.availableCount + cluster.unavailableCount)
-            assertTrue("Expected contiguous cluster for n=$n", OrganicGelEngine.isContiguous(cluster.availableCells))
+            assertEquals(
+                "Expected zoneCount to match connected components for n=$n",
+                OrganicGelEngine.countConnectedComponents(cluster.availableCells),
+                cluster.zoneCount
+            )
+            assertTrue("Expected at least 1 zone for n=$n", cluster.zoneCount >= 1)
             assertTrue("Expected centroidX in [0,1]", cluster.centroidX in 0f..1f)
             assertTrue("Expected centroidY in [0,1]", cluster.centroidY in 0f..1f)
 
@@ -36,10 +47,25 @@ class OrganicGelEngineTest {
     }
 
     @Test
+    fun multipleRandomZonesAreGeneratedAcrossDifferentPartsOfTheSquare() {
+        var sawMultiZone = false
+        for (seed in 1L..25L) {
+            val cluster = OrganicGelEngine.generate(availableCount = 24, seed = seed * 31L)
+            assertEquals(24, cluster.availableCells.size)
+            if (cluster.zoneCount >= 2) {
+                sawMultiZone = true
+                break
+            }
+        }
+        assertTrue("Expected multiple disconnected green zones across random generations", sawMultiZone)
+    }
+
+    @Test
     fun full88TablesCovers100PercentOfSquare() {
         val cluster = OrganicGelEngine.generate(availableCount = 88, seed = 42L)
         assertEquals(88, cluster.availableCells.size)
         assertEquals(0, cluster.unavailableCount)
+        assertEquals(1, cluster.zoneCount)
         assertEquals(0.5f, cluster.centroidX, 0.001f)
         assertEquals(0.5f, cluster.centroidY, 0.001f)
     }
@@ -55,11 +81,6 @@ class OrganicGelEngineTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun zeroAvailableTablesThrows() {
-        OrganicGelEngine.generate(availableCount = 0, seed = 1L)
-    }
-
-    @Test(expected = IllegalArgumentException::class)
     fun moreThan88AvailableTablesThrows() {
         OrganicGelEngine.generate(availableCount = 89, seed = 1L)
     }
@@ -67,52 +88,5 @@ class OrganicGelEngineTest {
     @Test(expected = IllegalArgumentException::class)
     fun negativeAvailableTablesThrows() {
         OrganicGelEngine.generate(availableCount = -3, seed = 1L)
-    }
-
-    @Test
-    fun describeNearestStallsCoversAllEdgesCornersCenterAndFullCourt() {
-        val borders = StallBorders(
-            top = "Burger Bar",
-            bottom = "Fried Chicken",
-            left = "Chinese Food",
-            right = "Sandwich Shop"
-        )
-        val dummyCells = setOf(GridCell(0, 0))
-
-        assertEquals(
-            "Burger Bar & Chinese Food",
-            OrganicGelEngine.describeNearestStalls(
-                GelCluster(10, dummyCells, 1L, centroidX = 0.2f, centroidY = 0.2f),
-                borders
-            )
-        )
-        assertEquals(
-            "Fried Chicken & Sandwich Shop",
-            OrganicGelEngine.describeNearestStalls(
-                GelCluster(10, dummyCells, 1L, centroidX = 0.8f, centroidY = 0.8f),
-                borders
-            )
-        )
-        assertEquals(
-            "Burger Bar",
-            OrganicGelEngine.describeNearestStalls(
-                GelCluster(10, dummyCells, 1L, centroidX = 0.5f, centroidY = 0.15f),
-                borders
-            )
-        )
-        assertEquals(
-            "Center of food court",
-            OrganicGelEngine.describeNearestStalls(
-                GelCluster(10, dummyCells, 1L, centroidX = 0.5f, centroidY = 0.5f),
-                borders
-            )
-        )
-        assertEquals(
-            "All areas open (100% of food court)",
-            OrganicGelEngine.describeNearestStalls(
-                OrganicGelEngine.generate(88, seed = 5L),
-                borders
-            )
-        )
     }
 }

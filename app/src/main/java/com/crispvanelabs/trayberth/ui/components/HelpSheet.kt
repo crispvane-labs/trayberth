@@ -3,8 +3,6 @@ package com.crispvanelabs.trayberth.ui.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,15 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,21 +29,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.crispvanelabs.trayberth.domain.HelpCatalog
-import com.crispvanelabs.trayberth.domain.HelpSearchEngine
 import com.crispvanelabs.trayberth.domain.HelpTopic
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HelpSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var searchQuery by remember { mutableStateOf("") }
     var expandedTopicId by remember { mutableStateOf<String?>(null) }
-
-    val matchingTopics = remember(searchQuery) {
-        HelpSearchEngine.filter(searchQuery)
-    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -67,62 +56,29 @@ fun HelpSheet(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Fixed top item: Search Help (Boolean & operator search)
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                label = { Text("Search Help") },
-                placeholder = { Text("e.g. privacy AND offline, \"diagonal lines\", section:usage") },
-                singleLine = true,
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        TextButton(onClick = { searchQuery = "" }) {
-                            Text("Clear")
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-
             Spacer(modifier = Modifier.height(14.dp))
 
-            if (matchingTopics.isEmpty()) {
-                Text(
-                    text = "No Help topics match \"$searchQuery\". Try OR, prefix*, or clear the filter.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 12.dp)
+            // Alphabetically sorted Help items
+            HelpCatalog.topics.forEach { topic ->
+                val isExpanded = expandedTopicId == topic.id
+                HelpTopicCard(
+                    topic = topic,
+                    isExpanded = isExpanded,
+                    onToggle = {
+                        expandedTopicId = if (expandedTopicId == topic.id) null else topic.id
+                    }
                 )
-            } else {
-                // Alphabetically sorted Help items below Search Help
-                matchingTopics.forEach { topic ->
-                    val isExpanded = expandedTopicId == topic.id || searchQuery.isNotBlank()
-                    HelpTopicCard(
-                        topic = topic,
-                        isExpanded = isExpanded,
-                        onToggle = {
-                            expandedTopicId = if (expandedTopicId == topic.id) null else topic.id
-                        },
-                        onInsertOperator = { snippet ->
-                            searchQuery = (searchQuery + snippet).trimStart()
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HelpTopicCard(
     topic: HelpTopic,
     isExpanded: Boolean,
-    onToggle: () -> Unit,
-    onInsertOperator: (String) -> Unit
+    onToggle: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -172,21 +128,6 @@ private fun HelpTopicCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-
-                if (topic.id == "insert_operator") {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        HelpCatalog.quickInsertOperators.forEach { (label, snippet) ->
-                            AssistChip(
-                                onClick = { onInsertOperator(snippet) },
-                                label = { Text(label) }
-                            )
-                        }
-                    }
-                }
             }
         }
     }

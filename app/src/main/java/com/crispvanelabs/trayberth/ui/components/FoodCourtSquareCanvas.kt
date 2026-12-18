@@ -56,7 +56,6 @@ import kotlin.math.min
 fun FoodCourtSquareCanvas(
     cluster: GelCluster,
     stallBorders: StallBorders,
-    nearestStallsSummary: String,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -102,8 +101,7 @@ fun FoodCourtSquareCanvas(
         "Top border: ${stallBorders.top}. Bottom border: ${stallBorders.bottom}. " +
         "Left border: ${stallBorders.left}. Right border: ${stallBorders.right}. " +
         "${cluster.availableCount} of ${OrganicGelEngine.TOTAL_TABLES} tables available in solid green; " +
-        "${cluster.unavailableCount} tables unavailable in red with diagonal lines. " +
-        "Available area is nearest to $nearestStallsSummary."
+        "${cluster.unavailableCount} tables unavailable in red with diagonal lines."
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -277,6 +275,14 @@ private fun DrawScope.drawAvailableGreenGel(
     val cellW = size.width / OrganicGelEngine.GRID_COLUMNS
     val cellH = size.height / OrganicGelEngine.GRID_ROWS
     val cornerRadius = min(cellW, cellH) * 0.42f
+
+    // Empty state (no number entered): draw zero green gel so 100% of square is red with diagonal lines
+    if (previousCells.isEmpty() && targetCells.isEmpty()) {
+        return
+    }
+    if (targetCells.isEmpty() && progress >= 0.99f) {
+        return
+    }
 
     // Full 88-table availability covers 100% of the square seamlessly
     if (targetCells.size == OrganicGelEngine.TOTAL_TABLES && progress >= 0.99f) {

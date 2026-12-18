@@ -1,20 +1,16 @@
 package com.crispvanelabs.trayberth.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +23,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.crispvanelabs.trayberth.domain.OrganicGelEngine
 import com.crispvanelabs.trayberth.ui.theme.LocalTrayberthDarkTheme
@@ -38,7 +33,6 @@ fun AvailabilityLegend(
     availableCount: Int,
     unavailableCount: Int,
     availabilityPercent: Int,
-    nearestStallsSummary: String,
     modifier: Modifier = Modifier
 ) {
     val isDark = LocalTrayberthDarkTheme.current
@@ -47,8 +41,7 @@ fun AvailabilityLegend(
     val redStripe = if (isDark) TrayberthColors.GelRedDarkStripe else TrayberthColors.GelRedStripe
 
     val liveAnnouncement = "$availableCount of ${OrganicGelEngine.TOTAL_TABLES} tables available " +
-        "($availabilityPercent percent). $unavailableCount tables unavailable. " +
-        "Nearest to: $nearestStallsSummary."
+        "($availabilityPercent percent). $unavailableCount tables unavailable."
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -57,54 +50,30 @@ fun AvailabilityLegend(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 12.dp)
                 .semantics(mergeDescendants = true) {
                     liveRegion = LiveRegionMode.Polite
                     contentDescription = liveAnnouncement
-                }
+                },
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LegendSwatchItem(
-                    label = "Available: $availableCount / ${OrganicGelEngine.TOTAL_TABLES} ($availabilityPercent%)",
-                    fillColor = greenFill,
-                    stripeColor = null,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                LegendSwatchItem(
-                    label = "Unavailable: $unavailableCount / ${OrganicGelEngine.TOTAL_TABLES}",
-                    fillColor = redFill,
-                    stripeColor = redStripe,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Nearest to: ",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = nearestStallsSummary,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            LegendSwatchItem(
+                label = "Available: $availableCount / ${OrganicGelEngine.TOTAL_TABLES} ($availabilityPercent%)",
+                fillColor = greenFill,
+                stripeColor = null,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            LegendSwatchItem(
+                label = "Unavailable: $unavailableCount / ${OrganicGelEngine.TOTAL_TABLES}",
+                fillColor = redFill,
+                stripeColor = redStripe,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }

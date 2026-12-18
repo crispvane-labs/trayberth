@@ -62,17 +62,39 @@ class TrayberthViewModelTest {
     }
 
     @Test
-    fun invalidInputsSetValidationErrorAndPreserveLastValidCluster() {
+    fun emptyInputClearsGreenAreaTo100PercentUnavailableRed() {
+        val vm = createDeterministicViewModel()
+        vm.onInputChanged("")
+
+        assertEquals("", vm.uiState.value.inputText)
+        assertEquals(0, vm.uiState.value.availableCount)
+        assertEquals(0, vm.uiState.value.availabilityPercent)
+        assertEquals(88, vm.uiState.value.cluster.unavailableCount)
+        assertEquals(emptySet<Any>(), vm.uiState.value.cluster.availableCells)
+        assertNull(vm.uiState.value.validationError)
+    }
+
+    @Test
+    fun nonDigitsAreStrippedAndOutOfRangeValuesShowValidationError() {
         val vm = createDeterministicViewModel()
         vm.onInputChanged("30")
         val lastValidCells = vm.uiState.value.cluster.availableCells
 
-        for (bad in listOf("", "0", "89", "-4", "abc")) {
+        // Non-digit characters are stripped; "abc" becomes "" (0 tables, 100% red)
+        vm.onInputChanged("abc")
+        assertEquals("", vm.uiState.value.inputText)
+        assertEquals(0, vm.uiState.value.availableCount)
+
+        // Restore valid state then test numeric out-of-range values
+        vm.onInputChanged("30")
+        val validCells = vm.uiState.value.cluster.availableCells
+        for (bad in listOf("0", "89")) {
             vm.onInputChanged(bad)
             assertNotNull("Expected error for input '$bad'", vm.uiState.value.validationError)
             assertEquals("Expected preserved count for input '$bad'", 30, vm.uiState.value.availableCount)
-            assertEquals("Expected preserved cluster for input '$bad'", lastValidCells, vm.uiState.value.cluster.availableCells)
+            assertEquals("Expected preserved cluster for input '$bad'", validCells, vm.uiState.value.cluster.availableCells)
         }
+        assertNotEquals(emptySet<Any>(), lastValidCells)
     }
 
     @Test
@@ -90,15 +112,13 @@ class TrayberthViewModelTest {
     }
 
     @Test
-    fun nearestStallsSummaryAndAvailabilityPercentStayAccurate() {
+    fun availabilityPercentStaysAccurate() {
         val vm = createDeterministicViewModel()
         vm.onInputChanged("44")
         assertEquals(50, vm.uiState.value.availabilityPercent)
-        assertNotEquals("", vm.uiState.value.nearestStallsSummary)
 
         vm.onInputChanged("88")
         assertEquals(100, vm.uiState.value.availabilityPercent)
-        assertEquals("All areas open (100% of food court)", vm.uiState.value.nearestStallsSummary)
     }
 
     @Test

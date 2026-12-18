@@ -28,11 +28,12 @@ data class TrayberthUiState(
     val stallBorders: StallBorders = StallBorders(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM
 ) {
-    val nearestStallsSummary: String
-        get() = OrganicGelEngine.describeNearestStalls(cluster, stallBorders)
-
     val availabilityPercent: Int
-        get() = ((availableCount * 100f) / OrganicGelEngine.TOTAL_TABLES).toInt().coerceIn(1, 100)
+        get() = if (availableCount == 0) {
+            0
+        } else {
+            ((availableCount * 100f) / OrganicGelEngine.TOTAL_TABLES).toInt().coerceIn(1, 100)
+        }
 
     companion object {
         const val DEFAULT_AVAILABLE_TABLES = 22
@@ -85,34 +86,26 @@ class TrayberthViewModel(
     }
 
     fun onInputChanged(rawInput: String) {
-        val bounded = rawInput.take(MAX_INPUT_LENGTH)
-        val trimmed = bounded.trim()
+        // Strictly accept digits only; strip any non-numeric characters immediately
+        val digitsOnly = rawInput.filter { it.isDigit() }.take(MAX_INPUT_LENGTH)
 
-        if (trimmed.isEmpty()) {
+        if (digitsOnly.isEmpty()) {
             _uiState.update {
                 it.copy(
-                    inputText = bounded,
-                    validationError = "Enter a number between 1 and 88."
+                    inputText = "",
+                    availableCount = 0,
+                    validationError = null,
+                    cluster = OrganicGelEngine.emptyCluster(seed = seedSupplier())
                 )
             }
             return
         }
 
-        val parsed = trimmed.toIntOrNull()
-        if (parsed == null) {
+        val parsed = digitsOnly.toIntOrNull()
+        if (parsed == null || parsed !in OrganicGelEngine.MIN_AVAILABLE_TABLES..OrganicGelEngine.MAX_AVAILABLE_TABLES) {
             _uiState.update {
                 it.copy(
-                    inputText = bounded,
-                    validationError = "Digits only — enter a whole number from 1 to 88."
-                )
-            }
-            return
-        }
-
-        if (parsed !in OrganicGelEngine.MIN_AVAILABLE_TABLES..OrganicGelEngine.MAX_AVAILABLE_TABLES) {
-            _uiState.update {
-                it.copy(
-                    inputText = bounded,
+                    inputText = digitsOnly,
                     validationError = "Enter a number between 1 and 88 (total tables: 88)."
                 )
             }
@@ -125,7 +118,7 @@ class TrayberthViewModel(
         )
         _uiState.update {
             it.copy(
-                inputText = bounded,
+                inputText = digitsOnly,
                 availableCount = parsed,
                 validationError = null,
                 cluster = nextCluster
@@ -138,6 +131,7 @@ class TrayberthViewModel(
 
     fun onShuffleSpot() {
         val current = _uiState.value
+        if (current.availableCount <= 0) return
         val nextCluster = generateDistinctCluster(
             count = current.availableCount,
             previous = current.cluster

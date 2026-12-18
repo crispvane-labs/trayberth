@@ -1,5 +1,7 @@
 package com.crispvanelabs.trayberth.domain
 
+import kotlin.math.abs
+import kotlin.math.min
 import kotlin.random.Random
 
 data class GridCell(val row: Int, val col: Int)
@@ -23,15 +25,17 @@ data class GelCluster(
     val availableCells: Set<GridCell>,
     val seed: Long,
     val centroidX: Float,
-    val centroidY: Float
+    val centroidY: Float,
+    val zoneCount: Int = if (availableCount == 0) 0 else 1
 ) {
     val unavailableCount: Int
         get() = OrganicGelEngine.TOTAL_TABLES - availableCount
 }
 
 /**
- * Generates an exact N-of-88 contiguous organic table cluster on an 8x11 logical grid
- * mapped to 100% of the 2D food court square.
+ * Generates an exact N-of-88 set of one or more random organic green gel zones
+ * distributed across different parts of the 8x11 logical table grid (100% of square).
+ * Supports N = 0 (empty input -> 0 green cells, 100% red with diagonal lines).
  */
 object OrganicGelEngine {
     const val GRID_COLUMNS = 8
@@ -47,9 +51,22 @@ object OrganicGelEngine {
         0 to 1
     )
 
+    fun emptyCluster(seed: Long = 0L): GelCluster = GelCluster(
+        availableCount = 0,
+        availableCells = emptySet(),
+        seed = seed,
+        centroidX = 0.5f,
+        centroidY = 0.5f,
+        zoneCount = 0
+    )
+
     fun generate(availableCount: Int, seed: Long = System.nanoTime()): GelCluster {
-        require(availableCount in MIN_AVAILABLE_TABLES..MAX_AVAILABLE_TABLES) {
-            "availableCount must be between $MIN_AVAILABLE_TABLES and $MAX_AVAILABLE_TABLES, got $availableCount"
+        require(availableCount in 0..MAX_AVAILABLE_TABLES) {
+            "availableCount must be between 0 and $MAX_AVAILABLE_TABLES, got $availableCount"
+        }
+
+        if (availableCount == 0) {
+            return emptyCluster(seed = seed)
         }
 
         if (availableCount == TOTAL_TABLES) {
@@ -64,134 +81,230 @@ object OrganicGelEngine {
                 availableCells = allCells,
                 seed = seed,
                 centroidX = 0.5f,
-                centroidY = 0.5f
+                centroidY = 0.5f,
+                zoneCount = 1
             )
         }
 
         val rng = Random(seed)
-        val start = GridCell(
-            row = rng.nextInt(GRID_ROWS),
-            col = rng.nextInt(GRID_COLUMNS)
-        )
+        val targetZones = chooseZoneCount(availableCount, rng)
+        val zoneBudgets = splitAcrossZones(availableCount, targetZones, rng)
+        val seeds = pickWellSpacedSeeds(targetZones, rng)
 
-        val selected = LinkedHashSet<GridCell>(availableCount)
-        val frontier = LinkedHashSet<GridCell>()
-        selected.add(start)
-        addUnselectedNeighbors(start, selected, frontier)
+        val zones = seeds.map { seedCell -> LinkedHashSet<GridCell>().apply { add(seedCell) } }
+        val allSelected = LinkedHashSet<GridCell>(availableCount).apply { addAll(seeds) }
 
-        while (selected.size < availableCount && frontier.isNotEmpty()) {
-            val candidates = frontier.toList()
-            val weights = IntArray(candidates.size)
-            var totalWeight = 0
-            for (i in candidates.indices) {
-                val neighborCount = countSelectedNeighbors(candidates[i], selected)
-                // Quadratic neighbor bonus encourages natural, cohesive liquid-gel blobs
-                // while retaining organic random variation on every generation.
-                val w = (neighborCount * neighborCount * 2) + 1
-                weights[i] = w
-                totalWeight += w
-            }
+        // Grow each zone organically toward its budget, preferring cells that keep zones distinct
+        var progressMade = true
+        while (allSelected.size < availableCount && progressMade) {
+            progressMade = false
+            for (zIndex in zones.indices) {
+                if (allSelected.size >= availableCount) break
+                val zone = zones[zIndex]
+                if (zone.size >= zoneBudgets[zIndex]) continue
 
-            var pick = rng.nextInt(totalWeight)
-            var chosen = candidates.last()
-            for (i in candidates.indices) {
-                pick -= weights[i]
-                if (pick < 0) {
-                    chosen = candidates[i]
-                    break
+                val nextCell = pickNextCellForZone(
+                    zone = zone,
+                    allSelected = allSelected,
+                    preferIsolated = true,
+                    rng = rng
+                ) ?: pickNextCellForZone(
+                    zone = zone,
+                    allSelected = allSelected,
+                    preferIsolated = false,
+                    rng = rng
+                )
+
+                if (nextCell != null) {
+                    zone.add(nextCell)
+                    allSelected.add(nextCell)
+                    progressMade = true
                 }
             }
-
-            frontier.remove(chosen)
-            selected.add(chosen)
-            addUnselectedNeighbors(chosen, selected, frontier)
         }
 
-        val cx = selected.map { (it.col + 0.5f) / GRID_COLUMNS }.average().toFloat()
-        val cy = selected.map { (it.row + 0.5f) / GRID_ROWS }.average().toFloat()
+        // Fill any remaining cells (e.g. very high counts where a zone got boxed in)
+        while (allSelected.size < availableCount) {
+            val fallback = pickAnyFrontierCell(allSelected, rng) ?: pickAnyUnselectedCell(allSelected, rng)
+            allSelected.add(fallback)
+        }
+
+        val cx = allSelected.map { (it.col + 0.5f) / GRID_COLUMNS }.average().toFloat()
+        val cy = allSelected.map { (it.row + 0.5f) / GRID_ROWS }.average().toFloat()
+        val actualZoneCount = countConnectedComponents(allSelected)
 
         return GelCluster(
-            availableCount = selected.size,
-            availableCells = selected,
+            availableCount = allSelected.size,
+            availableCells = allSelected,
             seed = seed,
             centroidX = cx,
-            centroidY = cy
+            centroidY = cy,
+            zoneCount = actualZoneCount
         )
     }
 
-    fun isContiguous(cells: Set<GridCell>): Boolean {
-        if (cells.isEmpty()) return false
+    fun countConnectedComponents(cells: Set<GridCell>): Int {
+        if (cells.isEmpty()) return 0
         val visited = HashSet<GridCell>(cells.size)
-        val queue = ArrayDeque<GridCell>()
-        val first = cells.first()
-        visited.add(first)
-        queue.add(first)
+        var components = 0
 
-        while (queue.isNotEmpty()) {
-            val current = queue.removeFirst()
+        for (cell in cells) {
+            if (cell in visited) continue
+            components++
+            val queue = ArrayDeque<GridCell>()
+            visited.add(cell)
+            queue.add(cell)
+            while (queue.isNotEmpty()) {
+                val current = queue.removeFirst()
+                for ((dr, dc) in directions) {
+                    val neighbor = GridCell(current.row + dr, current.col + dc)
+                    if (neighbor in cells && visited.add(neighbor)) {
+                        queue.add(neighbor)
+                    }
+                }
+            }
+        }
+        return components
+    }
+
+    private fun chooseZoneCount(availableCount: Int, rng: Random): Int {
+        if (availableCount <= 1) return 1
+        if (availableCount <= 3) return rng.nextInt(1, availableCount + 1)
+        if (availableCount >= 76) return rng.nextInt(1, 3) // High fill naturally merges into 1-2 zones
+
+        val maxZones = min(5, availableCount / 2)
+        // Weighted random: 1 zone (~20%), 2-5 zones (~80%) so it varies naturally and isn't always 1 block
+        return if (rng.nextInt(100) < 20) {
+            1
+        } else {
+            rng.nextInt(2, maxZones + 1)
+        }
+    }
+
+    private fun splitAcrossZones(total: Int, zoneCount: Int, rng: Random): IntArray {
+        val budgets = IntArray(zoneCount) { 1 }
+        var remaining = total - zoneCount
+        while (remaining > 0) {
+            val idx = rng.nextInt(zoneCount)
+            budgets[idx]++
+            remaining--
+        }
+        return budgets
+    }
+
+    private fun pickWellSpacedSeeds(zoneCount: Int, rng: Random): List<GridCell> {
+        val allCells = ArrayList<GridCell>(TOTAL_TABLES)
+        for (r in 0 until GRID_ROWS) {
+            for (c in 0 until GRID_COLUMNS) {
+                allCells.add(GridCell(r, c))
+            }
+        }
+        allCells.shuffle(rng)
+
+        val chosen = ArrayList<GridCell>(zoneCount)
+        var minDistance = 4
+        while (chosen.size < zoneCount && minDistance >= 1) {
+            for (candidate in allCells) {
+                if (chosen.size >= zoneCount) break
+                if (candidate in chosen) continue
+                val farEnough = chosen.all { existing ->
+                    abs(existing.row - candidate.row) + abs(existing.col - candidate.col) >= minDistance
+                }
+                if (farEnough) {
+                    chosen.add(candidate)
+                }
+            }
+            minDistance--
+        }
+        return chosen
+    }
+
+    private fun pickNextCellForZone(
+        zone: Set<GridCell>,
+        allSelected: Set<GridCell>,
+        preferIsolated: Boolean,
+        rng: Random
+    ): GridCell? {
+        val frontier = LinkedHashSet<GridCell>()
+        for (cell in zone) {
             for ((dr, dc) in directions) {
-                val neighbor = GridCell(current.row + dr, current.col + dc)
-                if (neighbor in cells && visited.add(neighbor)) {
-                    queue.add(neighbor)
+                val nr = cell.row + dr
+                val nc = cell.col + dc
+                if (nr in 0 until GRID_ROWS && nc in 0 until GRID_COLUMNS) {
+                    val neighbor = GridCell(nr, nc)
+                    if (neighbor !in allSelected) {
+                        if (!preferIsolated || !touchesOtherZone(neighbor, zone, allSelected)) {
+                            frontier.add(neighbor)
+                        }
+                    }
                 }
             }
         }
-        return visited.size == cells.size
+        if (frontier.isEmpty()) return null
+
+        val candidates = frontier.toList()
+        val weights = IntArray(candidates.size)
+        var totalWeight = 0
+        for (i in candidates.indices) {
+            val ownNeighbors = countNeighborsIn(candidates[i], zone)
+            val w = (ownNeighbors * ownNeighbors * 2) + 1
+            weights[i] = w
+            totalWeight += w
+        }
+
+        var pick = rng.nextInt(totalWeight)
+        for (i in candidates.indices) {
+            pick -= weights[i]
+            if (pick < 0) return candidates[i]
+        }
+        return candidates.last()
     }
 
-    /**
-     * Computes a human- and TalkBack-friendly summary of which border stall(s)
-     * the available green gel cluster is closest to, based on its normalized centroid.
-     */
-    fun describeNearestStalls(cluster: GelCluster, stallBorders: StallBorders): String {
-        if (cluster.availableCount >= TOTAL_TABLES) {
-            return "All areas open (100% of food court)"
-        }
-
-        val vertical = when {
-            cluster.centroidY < 0.36f -> stallBorders.top
-            cluster.centroidY > 0.64f -> stallBorders.bottom
-            else -> null
-        }
-        val horizontal = when {
-            cluster.centroidX < 0.36f -> stallBorders.left
-            cluster.centroidX > 0.64f -> stallBorders.right
-            else -> null
-        }
-
-        return when {
-            vertical != null && horizontal != null -> "$vertical & $horizontal"
-            vertical != null -> vertical
-            horizontal != null -> horizontal
-            else -> "Center of food court"
-        }
-    }
-
-    private fun addUnselectedNeighbors(
-        cell: GridCell,
-        selected: Set<GridCell>,
-        frontier: MutableSet<GridCell>
-    ) {
+    private fun touchesOtherZone(
+        candidate: GridCell,
+        ownZone: Set<GridCell>,
+        allSelected: Set<GridCell>
+    ): Boolean {
         for ((dr, dc) in directions) {
-            val nr = cell.row + dr
-            val nc = cell.col + dc
-            if (nr in 0 until GRID_ROWS && nc in 0 until GRID_COLUMNS) {
-                val neighbor = GridCell(nr, nc)
-                if (neighbor !in selected) {
-                    frontier.add(neighbor)
-                }
+            val neighbor = GridCell(candidate.row + dr, candidate.col + dc)
+            if (neighbor in allSelected && neighbor !in ownZone) {
+                return true
             }
         }
+        return false
     }
 
-    private fun countSelectedNeighbors(cell: GridCell, selected: Set<GridCell>): Int {
+    private fun countNeighborsIn(cell: GridCell, set: Set<GridCell>): Int {
         var count = 0
         for ((dr, dc) in directions) {
-            val neighbor = GridCell(cell.row + dr, cell.col + dc)
-            if (neighbor in selected) {
-                count++
-            }
+            if (GridCell(cell.row + dr, cell.col + dc) in set) count++
         }
         return count
+    }
+
+    private fun pickAnyFrontierCell(allSelected: Set<GridCell>, rng: Random): GridCell? {
+        val frontier = LinkedHashSet<GridCell>()
+        for (cell in allSelected) {
+            for ((dr, dc) in directions) {
+                val nr = cell.row + dr
+                val nc = cell.col + dc
+                if (nr in 0 until GRID_ROWS && nc in 0 until GRID_COLUMNS) {
+                    val neighbor = GridCell(nr, nc)
+                    if (neighbor !in allSelected) frontier.add(neighbor)
+                }
+            }
+        }
+        return if (frontier.isEmpty()) null else frontier.elementAt(rng.nextInt(frontier.size))
+    }
+
+    private fun pickAnyUnselectedCell(allSelected: Set<GridCell>, rng: Random): GridCell {
+        val remaining = ArrayList<GridCell>()
+        for (r in 0 until GRID_ROWS) {
+            for (c in 0 until GRID_COLUMNS) {
+                val cell = GridCell(r, c)
+                if (cell !in allSelected) remaining.add(cell)
+            }
+        }
+        return remaining[rng.nextInt(remaining.size)]
     }
 }

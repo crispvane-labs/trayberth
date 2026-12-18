@@ -2,6 +2,7 @@ package com.crispvanelabs.trayberth.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,11 +13,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.crispvanelabs.trayberth.data.ThemeMode
 import com.crispvanelabs.trayberth.data.TrayberthPreferences
 import com.crispvanelabs.trayberth.domain.StallBorders
+import com.crispvanelabs.trayberth.ui.theme.trayberthButtonColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +43,7 @@ fun SettingsSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val buttonColors = trayberthButtonColors()
 
     var topInput by remember(stallBorders.top) { mutableStateOf(stallBorders.top) }
     var bottomInput by remember(stallBorders.bottom) { mutableStateOf(stallBorders.bottom) }
@@ -80,14 +81,17 @@ fun SettingsSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = themeMode == mode,
+                    val label = if (themeMode == mode) "✓ ${mode.label}" else mode.label
+                    Button(
                         onClick = { onSelectThemeMode(mode) },
-                        label = { Text(mode.label) },
+                        colors = buttonColors,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
-                    )
+                    ) {
+                        Text(label)
+                    }
                 }
             }
 
@@ -140,7 +144,7 @@ fun SettingsSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedButton(
+                Button(
                     onClick = {
                         onResetStallBorders()
                         topInput = StallBorders.DEFAULT_TOP
@@ -148,6 +152,7 @@ fun SettingsSheet(
                         leftInput = StallBorders.DEFAULT_LEFT
                         rightInput = StallBorders.DEFAULT_RIGHT
                     },
+                    colors = buttonColors,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
@@ -159,6 +164,7 @@ fun SettingsSheet(
                         onSaveStallBorders(topInput, bottomInput, leftInput, rightInput)
                         onDismiss()
                     },
+                    colors = buttonColors,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
