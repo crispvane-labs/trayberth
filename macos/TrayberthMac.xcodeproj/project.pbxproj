@@ -1,0 +1,274 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		BB0100010000000000000001 /* TrayberthMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200010000000000000001 /* TrayberthMacApp.swift */; };
+		BB0100020000000000000001 /* MacFloorPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200020000000000000001 /* MacFloorPlanView.swift */; };
+		BB0100030000000000000001 /* OrganicGelEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200030000000000000001 /* OrganicGelEngine.swift */; };
+		BB0100040000000000000001 /* LocalPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200040000000000000001 /* LocalPreferencesStore.swift */; };
+		BB0100050000000000000001 /* TrayberthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200050000000000000001 /* TrayberthViewModel.swift */; };
+		BB0100060000000000000001 /* TrayberthTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200060000000000000001 /* TrayberthTheme.swift */; };
+		BB0100070000000000000001 /* FoodCourtSquareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0200070000000000000001 /* FoodCourtSquareView.swift */; };
+		BB0100080000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB0200080000000000000001 /* Assets.xcassets */; };
+		BB0100090000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BB0200090000000000000001 /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		BB0200000000000000000001 /* Trayberth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Trayberth.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0200010000000000000001 /* TrayberthMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrayberthMacApp.swift; sourceTree = "<group>"; };
+		BB0200020000000000000001 /* MacFloorPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacFloorPlanView.swift; sourceTree = "<group>"; };
+		BB0200030000000000000001 /* OrganicGelEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OrganicGelEngine.swift; path = ../ios/Trayberth/Domain/OrganicGelEngine.swift; sourceTree = SOURCE_ROOT; };
+		BB0200040000000000000001 /* LocalPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LocalPreferencesStore.swift; path = ../ios/Trayberth/Data/LocalPreferencesStore.swift; sourceTree = SOURCE_ROOT; };
+		BB0200050000000000000001 /* TrayberthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TrayberthViewModel.swift; path = ../ios/Trayberth/UI/TrayberthViewModel.swift; sourceTree = SOURCE_ROOT; };
+		BB0200060000000000000001 /* TrayberthTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TrayberthTheme.swift; path = ../ios/Trayberth/UI/Theme/TrayberthTheme.swift; sourceTree = SOURCE_ROOT; };
+		BB0200070000000000000001 /* FoodCourtSquareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FoodCourtSquareView.swift; path = ../ios/Trayberth/UI/Components/FoodCourtSquareView.swift; sourceTree = SOURCE_ROOT; };
+		BB0200080000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BB0200090000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		BB0200100000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BB0200110000000000000001 /* TrayberthMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TrayberthMac.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BB0300010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BB0400000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				BB0400010000000000000001 /* TrayberthMac */,
+				BB0400030000000000000001 /* SharedCore */,
+				BB0400020000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BB0400010000000000000001 /* TrayberthMac */ = {
+			isa = PBXGroup;
+			children = (
+				BB0200010000000000000001 /* TrayberthMacApp.swift */,
+				BB0200020000000000000001 /* MacFloorPlanView.swift */,
+				BB0200080000000000000001 /* Assets.xcassets */,
+				BB0200090000000000000001 /* PrivacyInfo.xcprivacy */,
+				BB0200100000000000000001 /* Info.plist */,
+				BB0200110000000000000001 /* TrayberthMac.entitlements */,
+			);
+			path = TrayberthMac;
+			sourceTree = "<group>";
+		};
+		BB0400020000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BB0200000000000000000001 /* Trayberth.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BB0400030000000000000001 /* SharedCore */ = {
+			isa = PBXGroup;
+			children = (
+				BB0200030000000000000001 /* OrganicGelEngine.swift */,
+				BB0200040000000000000001 /* LocalPreferencesStore.swift */,
+				BB0200050000000000000001 /* TrayberthViewModel.swift */,
+				BB0200060000000000000001 /* TrayberthTheme.swift */,
+				BB0200070000000000000001 /* FoodCourtSquareView.swift */,
+			);
+			name = SharedCore;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BB0500010000000000000001 /* TrayberthMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB0800020000000000000001 /* Build configuration list for PBXNativeTarget "TrayberthMac" */;
+			buildPhases = (
+				BB0600010000000000000001 /* Sources */,
+				BB0300010000000000000001 /* Frameworks */,
+				BB0700010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TrayberthMac;
+			productName = Trayberth;
+			productReference = BB0200000000000000000001 /* Trayberth.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BB0500000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = BB0800010000000000000001 /* Build configuration list for PBXProject "TrayberthMac" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BB0400000000000000000001;
+			productRefGroup = BB0400020000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BB0500010000000000000001 /* TrayberthMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BB0700010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0100080000000000000001 /* Assets.xcassets in Resources */,
+				BB0100090000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BB0600010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0100010000000000000001 /* TrayberthMacApp.swift in Sources */,
+				BB0100020000000000000001 /* MacFloorPlanView.swift in Sources */,
+				BB0100030000000000000001 /* OrganicGelEngine.swift in Sources */,
+				BB0100040000000000000001 /* LocalPreferencesStore.swift in Sources */,
+				BB0100050000000000000001 /* TrayberthViewModel.swift in Sources */,
+				BB0100060000000000000001 /* TrayberthTheme.swift in Sources */,
+				BB0100070000000000000001 /* FoodCourtSquareView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		BB0900010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		BB0900020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		BB0900030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TrayberthMac/TrayberthMac.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TrayberthMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.crispvanelabs.trayberth;
+				PRODUCT_NAME = Trayberth;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		BB0900040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TrayberthMac/TrayberthMac.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TrayberthMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.6.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.crispvanelabs.trayberth;
+				PRODUCT_NAME = Trayberth;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BB0800010000000000000001 /* Build configuration list for PBXProject "TrayberthMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB0900010000000000000001 /* Debug */,
+				BB0900020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB0800020000000000000001 /* Build configuration list for PBXNativeTarget "TrayberthMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB0900030000000000000001 /* Debug */,
+				BB0900040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = BB0500000000000000000001 /* Project object */;
+}
