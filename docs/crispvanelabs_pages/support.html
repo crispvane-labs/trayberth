@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trayberth Support — CrispVane Labs</title>
+  <meta name="description" content="Official Support, Accessibility, and Security Vulnerability Reporting page for Trayberth by CrispVane Labs.">
+  <style>
+    :root {
+      --bg: #f7f9f8;
+      --surface: #ffffff;
+      --text: #121a17;
+      --muted: #3c4b46;
+      --accent: #1b5e20;
+      --border: #d5e0dc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1513;
+        --surface: #161e1b;
+        --text: #e6efea;
+        --muted: #b7c8c1;
+        --accent: #81c784;
+        --border: #2a3732;
+      }
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 1.75rem;
+    }
+    h1 { margin-top: 0; font-size: 1.85rem; }
+    h2 { margin-top: 1.75rem; font-size: 1.2rem; color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    a { color: var(--accent); }
+    ul { padding-left: 1.25rem; }
+    footer { margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>Trayberth Support</h1>
+      <p class="meta">
+        <strong>App:</strong> Trayberth (<code>com.crispvanelabs.trayberth</code>) &middot;
+        <strong>Publisher:</strong> CrispVane Labs
+      </p>
+
+      <h2>Quick Usage Guide</h2>
+      <ul>
+        <li><strong>Available Tables (1&ndash;88):</strong> Enter a whole number between 1 and 88 in the textbox above the 2D food court square.</li>
+        <li><strong>Reading the Gel Map:</strong> Solid green gel (no lines) represents available seating; red gel with 45&deg; diagonal lines represents unavailable seating across all 88 tables.</li>
+        <li><strong>Shuffle Spot:</strong> Tap <em>Shuffle Spot</em> to re-randomize the organic green gel shape and location for the same table count.</li>
+        <li><strong>Settings:</strong> Open <em>Settings</em> in the top bar to switch Light/Dark/System mode or customize the four local border stall names (with one-tap Reset Defaults).</li>
+        <li><strong>Help &amp; Boolean Search:</strong> Open <em>Help</em> to search topics using <code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>(...)</code>, <code>"exact phrase"</code>, <code>-exclude</code>, <code>prefix*</code>, or <code>section:</code> filters.</li>
+      </ul>
+
+      <h2>Accessibility Support (WCAG 2.2 AA)</h2>
+      <p>
+        Trayberth uses both colour and diagonal-line pattern differentiation for red-green colour
+        vision accessibility, honours Android&rsquo;s <em>Remove animations</em> setting, supports
+        scalable system font sizes, and provides TalkBack live-region announcements for table counts
+        and nearest border stalls.
+      </p>
+
+      <h2>Reporting Bugs or Security Vulnerabilities</h2>
+      <p>
+        To report a bug, accessibility barrier, or security vulnerability, include your Android OS
+        version, Trayberth app version (found under <em>Help &rarr; About</em>), and steps to
+        reproduce. Security reports are acknowledged within <strong>24 hours</strong> and triaged
+        within <strong>72 hours</strong> (EU CRA Art. 14 aligned).
+      </p>
+
+      <h2>Related Links</h2>
+      <ul>
+        <li><a href="https://crispvanelabs.com/trayberth/privacy">Trayberth Privacy Policy</a></li>
+      </ul>
+
+      <footer>
+        &copy; 2026 CrispVane Labs. Trayberth and CrispVane Labs are reserved trademarks of CrispVane Labs.
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
