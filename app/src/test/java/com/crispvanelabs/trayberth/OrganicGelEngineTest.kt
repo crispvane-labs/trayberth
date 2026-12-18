@@ -1,6 +1,9 @@
 package com.crispvanelabs.trayberth
 
+import com.crispvanelabs.trayberth.domain.GelCluster
+import com.crispvanelabs.trayberth.domain.GridCell
 import com.crispvanelabs.trayberth.domain.OrganicGelEngine
+import com.crispvanelabs.trayberth.domain.StallBorders
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -64,5 +67,52 @@ class OrganicGelEngineTest {
     @Test(expected = IllegalArgumentException::class)
     fun negativeAvailableTablesThrows() {
         OrganicGelEngine.generate(availableCount = -3, seed = 1L)
+    }
+
+    @Test
+    fun describeNearestStallsCoversAllEdgesCornersCenterAndFullCourt() {
+        val borders = StallBorders(
+            top = "Burger Bar",
+            bottom = "Fried Chicken",
+            left = "Chinese Food",
+            right = "Sandwich Shop"
+        )
+        val dummyCells = setOf(GridCell(0, 0))
+
+        assertEquals(
+            "Burger Bar & Chinese Food",
+            OrganicGelEngine.describeNearestStalls(
+                GelCluster(10, dummyCells, 1L, centroidX = 0.2f, centroidY = 0.2f),
+                borders
+            )
+        )
+        assertEquals(
+            "Fried Chicken & Sandwich Shop",
+            OrganicGelEngine.describeNearestStalls(
+                GelCluster(10, dummyCells, 1L, centroidX = 0.8f, centroidY = 0.8f),
+                borders
+            )
+        )
+        assertEquals(
+            "Burger Bar",
+            OrganicGelEngine.describeNearestStalls(
+                GelCluster(10, dummyCells, 1L, centroidX = 0.5f, centroidY = 0.15f),
+                borders
+            )
+        )
+        assertEquals(
+            "Center of food court",
+            OrganicGelEngine.describeNearestStalls(
+                GelCluster(10, dummyCells, 1L, centroidX = 0.5f, centroidY = 0.5f),
+                borders
+            )
+        )
+        assertEquals(
+            "All areas open (100% of food court)",
+            OrganicGelEngine.describeNearestStalls(
+                OrganicGelEngine.generate(88, seed = 5L),
+                borders
+            )
+        )
     }
 }

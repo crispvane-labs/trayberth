@@ -1,5 +1,6 @@
 package com.crispvanelabs.trayberth.ui.components
 
+import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -53,27 +55,45 @@ import kotlin.math.min
 fun FoodCourtSquareCanvas(
     cluster: GelCluster,
     stallBorders: StallBorders,
+    nearestStallsSummary: String,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val isDark = isSystemInDarkTheme()
     val redFill = if (isDark) TrayberthColors.GelRedDarkFill else TrayberthColors.GelRedFill
     val redStripe = if (isDark) TrayberthColors.GelRedDarkStripe else TrayberthColors.GelRedStripe
     val greenFill = if (isDark) TrayberthColors.GelGreenDarkFill else TrayberthColors.GelGreenFill
     val borderStroke = if (isDark) TrayberthColors.SquareDarkBorder else TrayberthColors.SquareBorder
 
+    val reduceMotion = remember(context) {
+        try {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) == 0f
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     var previousCells by remember { mutableStateOf(cluster.availableCells) }
     var targetCells by remember { mutableStateOf(cluster.availableCells) }
     val morphProgress = remember { Animatable(1f) }
 
-    LaunchedEffect(cluster.seed, cluster.availableCount) {
+    LaunchedEffect(cluster.seed, cluster.availableCount, reduceMotion) {
         if (cluster.availableCells != targetCells) {
             previousCells = targetCells
             targetCells = cluster.availableCells
-            morphProgress.snapTo(0f)
-            morphProgress.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing)
-            )
+            if (reduceMotion) {
+                morphProgress.snapTo(1f)
+            } else {
+                morphProgress.snapTo(0f)
+                morphProgress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing)
+                )
+            }
         }
     }
 
@@ -81,7 +101,8 @@ fun FoodCourtSquareCanvas(
         "Top border: ${stallBorders.top}. Bottom border: ${stallBorders.bottom}. " +
         "Left border: ${stallBorders.left}. Right border: ${stallBorders.right}. " +
         "${cluster.availableCount} of ${OrganicGelEngine.TOTAL_TABLES} tables available in solid green; " +
-        "${cluster.unavailableCount} tables unavailable in red with diagonal lines."
+        "${cluster.unavailableCount} tables unavailable in red with diagonal lines. " +
+        "Available area is nearest to $nearestStallsSummary."
 
     Column(
         modifier = modifier.fillMaxWidth(),

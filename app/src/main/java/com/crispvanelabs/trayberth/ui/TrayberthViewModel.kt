@@ -17,6 +17,12 @@ data class TrayberthUiState(
     val cluster: GelCluster = OrganicGelEngine.generate(DEFAULT_AVAILABLE_TABLES, seed = 8801L),
     val stallBorders: StallBorders = StallBorders()
 ) {
+    val nearestStallsSummary: String
+        get() = OrganicGelEngine.describeNearestStalls(cluster, stallBorders)
+
+    val availabilityPercent: Int
+        get() = ((availableCount * 100f) / OrganicGelEngine.TOTAL_TABLES).toInt().coerceIn(1, 100)
+
     companion object {
         const val DEFAULT_AVAILABLE_TABLES = 22
     }

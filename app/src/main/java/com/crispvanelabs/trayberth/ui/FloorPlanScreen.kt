@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.crispvanelabs.trayberth.ui.components.AvailabilityLegend
 import com.crispvanelabs.trayberth.ui.components.FoodCourtSquareCanvas
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,6 +115,18 @@ fun FloorPlanScreen(
             FoodCourtSquareCanvas(
                 cluster = state.cluster,
                 stallBorders = state.stallBorders,
+                nearestStallsSummary = state.nearestStallsSummary,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Concise colour/pattern legend + live nearest-stall readout (WCAG 2.2 AA & TalkBack)
+            AvailabilityLegend(
+                availableCount = state.availableCount,
+                unavailableCount = state.cluster.unavailableCount,
+                availabilityPercent = state.availabilityPercent,
+                nearestStallsSummary = state.nearestStallsSummary,
                 modifier = Modifier.fillMaxWidth()
             )
         }

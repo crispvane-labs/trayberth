@@ -75,4 +75,16 @@ class TrayberthViewModelTest {
         assertEquals(18, after.size)
         assertNotEquals(before, after)
     }
+
+    @Test
+    fun nearestStallsSummaryAndAvailabilityPercentStayAccurate() {
+        val vm = createDeterministicViewModel()
+        vm.onInputChanged("44")
+        assertEquals(50, vm.uiState.value.availabilityPercent)
+        assertNotEquals("", vm.uiState.value.nearestStallsSummary)
+
+        vm.onInputChanged("88")
+        assertEquals(100, vm.uiState.value.availabilityPercent)
+        assertEquals("All areas open (100% of food court)", vm.uiState.value.nearestStallsSummary)
+    }
 }

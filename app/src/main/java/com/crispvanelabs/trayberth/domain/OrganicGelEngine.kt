@@ -139,6 +139,34 @@ object OrganicGelEngine {
         return visited.size == cells.size
     }
 
+    /**
+     * Computes a human- and TalkBack-friendly summary of which border stall(s)
+     * the available green gel cluster is closest to, based on its normalized centroid.
+     */
+    fun describeNearestStalls(cluster: GelCluster, stallBorders: StallBorders): String {
+        if (cluster.availableCount >= TOTAL_TABLES) {
+            return "All areas open (100% of food court)"
+        }
+
+        val vertical = when {
+            cluster.centroidY < 0.36f -> stallBorders.top
+            cluster.centroidY > 0.64f -> stallBorders.bottom
+            else -> null
+        }
+        val horizontal = when {
+            cluster.centroidX < 0.36f -> stallBorders.left
+            cluster.centroidX > 0.64f -> stallBorders.right
+            else -> null
+        }
+
+        return when {
+            vertical != null && horizontal != null -> "$vertical & $horizontal"
+            vertical != null -> vertical
+            horizontal != null -> horizontal
+            else -> "Center of food court"
+        }
+    }
+
     private fun addUnselectedNeighbors(
         cell: GridCell,
         selected: Set<GridCell>,
